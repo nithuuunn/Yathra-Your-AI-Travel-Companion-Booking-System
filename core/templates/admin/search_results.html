@@ -1,0 +1,132 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .tables-grid { display: grid; grid-template-columns: 1fr; gap: 30px; margin-bottom: 40px;}
+    .data-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; }
+    .card-header { margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;}
+    .card-header h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text-main); }
+    .card-header span { color: var(--accent-blue); font-size: 14px; font-weight: bold; background: rgba(44, 123, 229, 0.1); padding: 4px 10px; border-radius: 20px; margin-left: 10px;}
+    
+    .dash-table { width: 100%; border-collapse: collapse; }
+    .dash-table th { text-align: left; padding: 12px 10px; color: var(--text-muted); font-size: 12px; text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+    .dash-table td { padding: 15px 10px; color: var(--text-main); font-size: 14px; border-bottom: 1px solid var(--border-color); font-weight: 600; }
+    .dash-table tr:last-child td { border-bottom: none; }
+    
+    .status { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .st-pending { background: rgba(245, 128, 62, 0.1); color: #f5803e; }
+    .st-approved { background: rgba(0, 210, 122, 0.1); color: var(--accent-green); }
+    .st-confirmed { background: rgba(44, 123, 229, 0.1); color: var(--accent-blue); }
+    .st-rejected { background: rgba(230, 55, 87, 0.1); color: #e63757; }
+</style>
+
+<div class="dash-content">
+    <h1 style="color: var(--text-main); font-size: 28px; font-weight: 800; margin-top: 0; margin-bottom: 10px;">Search Results</h1>
+    <p style="color: var(--text-muted); margin-bottom: 30px;">Showing results for: <strong style="color: var(--accent-blue);">"{{ query }}"</strong></p>
+
+    {% if not users and not destinations and not bookings and not payments %}
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 40px; text-align: center;">
+            <i class="fa-solid fa-magnifying-glass" style="font-size: 40px; color: var(--text-muted); margin-bottom: 15px;"></i>
+            <h3 style="color: var(--text-main); margin: 0 0 10px 0;">No matching records found</h3>
+            <p style="color: var(--text-muted); margin: 0;">Try adjusting your search terms or searching by ID (e.g., #4).</p>
+        </div>
+    {% else %}
+        <div class="tables-grid">
+            
+            {% if bookings %}
+            <div class="data-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-suitcase-rolling" style="color: var(--accent-blue); margin-right: 8px;"></i> Bookings <span>{{ bookings|length }} found</span></h2>
+                </div>
+                <table class="dash-table">
+                    <thead><tr><th>ID</th><th>User</th><th>Destination</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td><a href="/admin/core/booking/{{ booking.id }}/change/">#{{ booking.id }}</a></td>
+                            <td>{{ booking.user.username }}</td>
+                            <td>{{ booking.destination.name }}</td>
+                            <td style="color: var(--text-muted); font-weight: normal;">{{ booking.booking_date }}</td>
+                            <td>
+                                {% if booking.status == 'PENDING' %} <span class="status st-pending">Pending</span>
+                                {% elif booking.status == 'APPROVED' %} <span class="status st-approved">Approved</span>
+                                {% elif booking.status == 'CONFIRMED' %} <span class="status st-confirmed">Confirmed</span>
+                                {% else %} <span class="status st-rejected">{{ booking.status }}</span> {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if destinations %}
+            <div class="data-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-map-location-dot" style="color: var(--accent-blue); margin-right: 8px;"></i> Destinations <span>{{ destinations|length }} found</span></h2>
+                </div>
+                <table class="dash-table">
+                    <thead><tr><th>Name</th><th>Location</th><th>Category</th><th>Price</th></tr></thead>
+                    <tbody>
+                        {% for dest in destinations %}
+                        <tr>
+                            <td><a href="/admin/core/destination/{{ dest.id }}/change/">{{ dest.name }}</a></td>
+                            <td><i class="fa-solid fa-location-dot" style="color: var(--text-muted); margin-right: 5px;"></i> {{ dest.location }}</td>
+                            <td>{{ dest.category }}</td>
+                            <td>₹{{ dest.price_per_person }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if users %}
+            <div class="data-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-users" style="color: var(--accent-blue); margin-right: 8px;"></i> Users <span>{{ users|length }} found</span></h2>
+                </div>
+                <table class="dash-table">
+                    <thead><tr><th>Username</th><th>Email</th><th>Role</th></tr></thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td><a href="/admin/auth/user/{{ u.id }}/change/">{{ u.username }}</a></td>
+                            <td>{{ u.email|default:"No email provided" }}</td>
+                            <td>
+                                {% if u.is_superuser %}<span class="status st-confirmed">Admin</span>
+                                {% else %}<span class="status" style="background: rgba(157, 169, 187, 0.1); color: var(--text-muted);">Customer</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            
+            {% if payments %}
+            <div class="data-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-file-invoice-dollar" style="color: var(--accent-blue); margin-right: 8px;"></i> Payments <span>{{ payments|length }} found</span></h2>
+                </div>
+                <table class="dash-table">
+                    <thead><tr><th>Transaction ID</th><th>Booking ID</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td><a href="/admin/core/payment/{{ payment.id }}/change/">{{ payment.transaction_id }}</a></td>
+                            <td>#{{ payment.booking.id }}</td>
+                            <td>₹{{ payment.amount_paid }}</td>
+                            <td><span class="status st-approved">{{ payment.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content_dashboard %}
+<a href="{% url 'home' %}" class="text-gray-500 hover:text-blue-600 mb-6 inline-block font-semibold transition">
+    <i class="fa-solid fa-arrow-left mr-2"></i> Back to Destinations
+</a>
+
+<div class="max-w-5xl mx-auto pb-16">
+    
+    <div class="bg-white rounded-[2rem] shadow-xl border border-gray-100 p-10 max-w-2xl mx-auto mb-16 relative">
+        <div class="absolute top-6 left-6 text-gray-800">
+            <i class="fa-regular fa-comment-dots text-2xl"></i> <span class="ml-2 font-bold text-lg">Feedback</span>
+        </div>
+        
+        <div class="text-center mt-12 mb-8">
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-3">How are you feeling?</h2>
+            <p class="text-gray-500 text-sm px-8">Your input is valuable in helping us better understand your needs and tailor our service accordingly for <strong class="text-blue-600">{{ destination.name }}</strong>.</p>
+        </div>
+
+        <form action="{% url 'destination_reviews' destination.id %}" method="post">
+            {% csrf_token %}
+            
+            <div class="flex justify-center items-center gap-4 mb-10" id="emoji-rating">
+                <i class="fa-solid fa-face-frown text-4xl text-gray-300 hover:text-red-400 cursor-pointer transition transform hover:scale-110" data-val="1"></i>
+                <i class="fa-solid fa-face-frown-open text-4xl text-gray-300 hover:text-orange-400 cursor-pointer transition transform hover:scale-110" data-val="2"></i>
+                <i class="fa-solid fa-face-meh text-5xl text-gray-300 hover:text-yellow-400 cursor-pointer transition transform hover:scale-110" data-val="3"></i>
+                <i class="fa-solid fa-face-smile text-4xl text-gray-300 hover:text-green-400 cursor-pointer transition transform hover:scale-110" data-val="4"></i>
+                <i class="fa-solid fa-face-laugh-beam text-4xl text-gray-300 hover:text-green-500 cursor-pointer transition transform hover:scale-110" data-val="5"></i>
+                <input type="hidden" name="rating" id="hidden_rating" value="5">
+            </div>
+
+            <div class="mb-6">
+                <textarea name="comment" rows="4" class="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent transition resize-none" placeholder="Add a Comment..." required></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-green-400 hover:from-green-600 hover:to-green-500 text-white font-bold text-lg py-4 rounded-2xl shadow-lg shadow-green-200 transition transform hover:-translate-y-1">
+                Submit Now
+            </button>
+        </form>
+    </div>
+
+    <h3 class="text-2xl font-bold text-gray-900 mb-8 text-center">What Others Say</h3>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for review in reviews %}
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-xl cursor-pointer transition duration-300 transform hover:-translate-y-2 relative overflow-hidden group" onclick="openZoomModal('{{ review.user.username }}', '{{ review.rating }}', '{{ review.comment|escapejs }}')">
+            
+            <i class="fa-solid fa-quote-right absolute top-6 right-6 text-6xl text-purple-50 group-hover:text-purple-100 transition"></i>
+            
+            <div class="flex text-purple-600 text-sm mb-4 relative z-10">
+                {% for i in "12345"|make_list %}
+                    <i class="{% if forloop.counter <= review.rating %}fa-solid{% else %}fa-regular{% endif %} fa-star mr-1"></i>
+                {% endfor %}
+            </div>
+
+            <p class="text-gray-700 text-sm mb-8 relative z-10 font-medium leading-relaxed line-clamp-4">
+                {{ review.comment }}
+            </p>
+
+            <div class="flex items-center relative z-10">
+                <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center mr-3 shadow-inner">
+                    {{ review.user.username|make_list|first|upper }}
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-gray-900">{{ review.user.username }}</h4>
+                    <p class="text-xs text-gray-400">Verified Traveler</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-3 text-center text-gray-400 py-10">
+            No feedback yet. Be the first to share your experience!
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<div id="zoomModal" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm hidden items-center justify-center z-50 opacity-0 transition-opacity duration-300 p-4" onclick="closeZoomModal()">
+    <div class="bg-white rounded-3xl p-10 max-w-2xl w-full transform scale-95 transition-transform duration-300 shadow-2xl relative" onclick="event.stopPropagation()" id="modalContent">
+        <button onclick="closeZoomModal()" class="absolute top-6 right-6 text-gray-400 hover:text-red-500 transition text-2xl">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        
+        <div class="flex text-purple-600 text-xl mb-6" id="modalStars"></div>
+        <p class="text-gray-800 text-xl md:text-2xl font-medium leading-relaxed mb-8 italic" id="modalText"></p>
+        
+        <div class="flex items-center border-t border-gray-100 pt-6">
+            <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-700 font-bold text-xl flex items-center justify-center mr-4">
+                <span id="modalInitial"></span>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold text-gray-900" id="modalUser"></h4>
+                <p class="text-sm text-gray-500">Verified Traveler</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Interactive Emoji Logic
+    const emojis = document.querySelectorAll('#emoji-rating i');
+    const ratingInput = document.getElementById('hidden_rating');
+
+    emojis.forEach(emoji => {
+        emoji.addEventListener('click', () => {
+            const val = emoji.getAttribute('data-val');
+            ratingInput.value = val;
+            
+            // Reset all emojis to gray
+            emojis.forEach(e => {
+                e.classList.remove('text-red-400', 'text-orange-400', 'text-yellow-400', 'text-green-400', 'text-green-500');
+                e.classList.add('text-gray-300');
+                e.classList.remove('scale-125'); // Reset size
+            });
+
+            // Colorize based on selection
+            if(val == 1) emoji.classList.replace('text-gray-300', 'text-red-400');
+            if(val == 2) emoji.classList.replace('text-gray-300', 'text-orange-400');
+            if(val == 3) emoji.classList.replace('text-gray-300', 'text-yellow-400');
+            if(val == 4) emoji.classList.replace('text-gray-300', 'text-green-400');
+            if(val == 5) emoji.classList.replace('text-gray-300', 'text-green-500');
+            
+            emoji.classList.add('scale-125'); // Make selected slightly bigger
+        });
+    });
+
+    // Default select the 5th face
+    document.querySelector('[data-val="5"]').click();
+
+    // 2. Zoom Modal Logic
+    const modal = document.getElementById('zoomModal');
+    const modalContent = document.getElementById('modalContent');
+
+    function openZoomModal(username, rating, comment) {
+        // Set Data
+        document.getElementById('modalText').innerText = '"' + comment + '"';
+        document.getElementById('modalUser').innerText = username;
+        document.getElementById('modalInitial').innerText = username.charAt(0).toUpperCase();
+        
+        // Build Stars
+        let starsHtml = '';
+        for(let i=1; i<=5; i++) {
+            if(i <= rating) starsHtml += '<i class="fa-solid fa-star mr-1"></i>';
+            else starsHtml += '<i class="fa-regular fa-star mr-1"></i>';
+        }
+        document.getElementById('modalStars').innerHTML = starsHtml;
+
+        // Show Modal with Animation
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            modalContent.classList.remove('scale-95');
+            modalContent.classList.add('scale-100');
+        }, 10);
+    }
+
+    function closeZoomModal() {
+        modal.classList.add('opacity-0');
+        modalContent.classList.remove('scale-100');
+        modalContent.classList.add('scale-95');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }, 300);
+    }
+</script>
+{% endblock %}

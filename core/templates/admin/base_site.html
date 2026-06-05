@@ -1,0 +1,369 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | Yathra Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    /* ========================================================= */
+    /* 1. MASTER COLOR VARIABLES (YOUR ORIGINAL COLORS)          */
+    /* ========================================================= */
+    :root {
+        --bg-main: #0b1727;
+        --bg-card: #121e2d;
+        --border-color: #1a293c;
+        --text-main: #edf2f9;
+        --text-muted: #9da9bb;
+        --accent-blue: #2c7be5;  
+        --accent-green: #00d27a; 
+        --row-alt-bg: rgba(255, 255, 255, 0.03); 
+    }
+
+    body.light-mode {
+        --bg-main: #f9fbfd;
+        --bg-card: #ffffff;
+        --border-color: #edf2f9;
+        --text-main: #2b3440;
+        --text-muted: #748194;
+        --row-alt-bg: rgba(0, 0, 0, 0.03); 
+    }
+
+    /* Override Django Defaults */
+    body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Nunito Sans', sans-serif; margin:0; padding:0; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+    #container { background: transparent !important; }
+    
+    /* Standard text links */
+    a:link, a:visited { color: var(--accent-blue); text-decoration: none; }
+    a:hover { color: var(--accent-green); }
+
+    /* ========================================================= */
+    /* 2. PREMIUM SIDEBAR & TOPBAR                               */
+    /* ========================================================= */
+    .dark-sidebar { width: 250px; background-color: var(--bg-card); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 1000; top: 0; left: 0; transition: transform 0.4s; }
+    .dark-sidebar.collapsed { transform: translateX(-250px); }
+    .sidebar-brand { padding: 25px 25px 10px 25px; font-size: 24px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 12px; }
+    .sidebar-brand i { color: var(--accent-blue); font-size: 28px; }
+    .sidebar-welcome { padding: 0 25px 20px 25px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; border-bottom: 1px solid var(--border-color); }
+    
+    .sidebar-menu { padding: 20px 0; display: flex; flex-direction: column; gap: 5px; overflow-y: auto;}
+    .sidebar-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 10px 25px; font-weight: 700; margin-top: 10px; }
+    
+    /* 🔥 NEW PREMIUM GLOSSY SIDEBAR BUTTONS 🔥 */
+    .sidebar-link { 
+        color: var(--text-muted) !important; 
+        text-decoration: none !important; 
+        padding: 12px 20px; 
+        margin: 4px 15px; 
+        border-radius: 12px; 
+        display: flex; 
+        align-items: center; 
+        gap: 15px; 
+        font-size: 15px; 
+        font-weight: 700; 
+        transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1); 
+        border: none;
+    }
+    .sidebar-link i { font-size: 18px; width: 20px; text-align: center; }
+    
+    /* The Glossy 3D Hover & Active State */
+    .sidebar-link:hover, .sidebar-link.active { 
+        color: #ffffff !important; 
+        text-decoration: none !important; 
+        background-color: var(--accent-blue);
+        background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 49%, rgba(0, 0, 0, 0.05) 51%, rgba(0, 0, 0, 0.15) 100%);
+        box-shadow: 0 4px 12px rgba(44, 123, 229, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -3px 4px rgba(0, 0, 0, 0.2);
+        transform: translateY(-2px);
+    }
+    .sidebar-link:active {
+        transform: translateY(1px);
+        box-shadow: 0 1px 2px rgba(44, 123, 229, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .dark-topbar { position: fixed; top: 0; left: 250px; right: 0; height: 70px; background: var(--bg-main); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; z-index: 900; transition: left 0.4s, background 0.3s; }
+    .dark-topbar.expanded { left: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 20px; }
+    .sidebar-toggle-btn { color: var(--text-muted); font-size: 20px; cursor: pointer; transition: 0.2s; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .sidebar-toggle-btn:hover { color: var(--accent-blue); background: rgba(44, 123, 229, 0.1); }
+    .search-bar { position: relative; width: 300px; }
+    .search-bar i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .search-bar input { width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 15px 8px 40px; border-radius: 20px; outline: none; font-size: 14px; }
+    
+    .topbar-icons { display: flex; align-items: center; gap: 20px; color: var(--text-muted); font-size: 18px; }
+    .topbar-icons i { cursor: pointer; transition: 0.2s; }
+    .topbar-icons i:hover { color: var(--text-main); }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-blue); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold;}
+
+    .bell-wrapper { position: relative; display: inline-block; text-decoration: none !important; }
+    .notification-badge { position: absolute; top: -6px; right: -8px; background-color: #e63757; color: white; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 50px; border: 2px solid var(--bg-main); line-height: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+    /* ========================================================= */
+    /* 3. RESKINNING DJANGO'S NATIVE TABLES                      */
+    /* ========================================================= */
+    #content { margin-left: 250px; padding: 100px 30px 30px 30px; min-height: 100vh; box-sizing: border-box; transition: margin-left 0.4s; }
+    #content.expanded { margin-left: 0; }
+    
+    .breadcrumbs { display: none; }
+    h1 { color: var(--text-main); font-size: 24px; font-weight: 800; margin-bottom: 20px; }
+    
+    #changelist { background: var(--bg-card) !important; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 20px rgba(0,0,0,0.05); display: flex; overflow: hidden; }
+    #changelist-form { width: 100%; }
+    
+    #toolbar { background: var(--bg-main) !important; padding: 15px 20px; border-bottom: 1px solid var(--border-color) !important; }
+    #toolbar input[type="text"] { background: var(--bg-card) !important; border: 1px solid var(--border-color) !important; color: var(--text-main) !important; padding: 8px 15px; border-radius: 20px; outline: none; margin-right: 10px; }
+    
+    .actions { background: var(--bg-main) !important; padding: 15px 20px; border-bottom: 1px solid var(--border-color) !important; color: var(--text-muted) !important; font-size: 13px; display: flex; align-items: center; gap: 10px;}
+    .actions select { background: var(--bg-card) !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; padding: 8px; border-radius: 6px; outline: none; margin: 0 10px; }
+    
+    #changelist table { width: 100%; border-collapse: collapse; background: var(--bg-card) !important; }
+    #changelist thead th { background: var(--bg-main) !important; color: var(--text-muted) !important; padding: 15px 20px; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid var(--border-color) !important; font-weight: 700; text-align: left; }
+    
+    #changelist tbody tr { background: var(--bg-card) !important; transition: 0.2s; }
+    #changelist tbody tr.row2 { background: var(--row-alt-bg) !important; }
+    #changelist tbody tr:hover { background: rgba(44, 123, 229, 0.05) !important; }
+    
+    #changelist tbody td, #changelist tbody th { padding: 15px 20px; border-bottom: 1px solid var(--border-color) !important; color: var(--text-main) !important; font-size: 14px; font-weight: 600; }
+    #changelist tbody td a, #changelist tbody th a { color: var(--accent-blue) !important; font-weight: 700; }
+    
+    #changelist tbody select { background: var(--bg-main) !important; border: 1px solid var(--border-color) !important; color: var(--text-main) !important; padding: 6px; border-radius: 4px; font-weight: bold; }
+    
+    /* ========================================================= */
+    /* 🔥 PREMIUM RIGHT-SIDE FILTER PANEL 🔥                     */
+    /* ========================================================= */
+    #changelist-filter { background: var(--bg-main) !important; border-left: 1px solid var(--border-color) !important; width: 250px; }
+    #changelist-filter h2 { background: rgba(44, 123, 229, 0.1) !important; color: var(--accent-blue) !important; font-size: 14px; padding: 15px 20px; text-transform: uppercase; margin: 0; }
+    #changelist-filter h3 { color: var(--text-muted) !important; font-size: 12px; padding: 15px 20px 5px; margin: 0; text-transform: uppercase; }
+    #changelist-filter ul { margin: 0; padding: 10px 15px 15px !important; list-style: none; border-bottom: 1px solid var(--border-color) !important;}
+    
+    /* Unselected Filter Buttons (Pill shape) */
+    #changelist-filter li a { 
+        color: var(--text-muted) !important; 
+        font-size: 13px; 
+        display: block; 
+        padding: 8px 15px !important; 
+        margin: 4px 0;
+        border-radius: 8px; /* Rounded pill shape */
+        text-decoration: none !important; /* Force remove underlines */
+        font-weight: 600;
+        transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+    
+    /* Hover effect for unselected filters */
+    #changelist-filter li a:hover {
+        background-color: rgba(44, 123, 229, 0.1) !important;
+        color: var(--text-main) !important;
+        transform: translateX(4px); /* Slides slightly to the right */
+    }
+
+    /* Selected Active Filter (Glowing Blue Premium Button) */
+    #changelist-filter li.selected a { 
+        color: #ffffff !important; 
+        background-color: var(--accent-blue) !important;
+        background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 49%, rgba(0, 0, 0, 0.05) 51%, rgba(0, 0, 0, 0.15) 100%) !important;
+        box-shadow: 0 4px 10px rgba(44, 123, 229, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -3px 4px rgba(0, 0, 0, 0.2) !important;
+        font-weight: 800 !important;
+        transform: translateY(-1px);
+        border: none !important;
+    }
+
+    .messagelist { padding: 0; margin: 0 0 20px 0; list-style: none; }
+    .messagelist li.success { background-color: rgba(0, 210, 122, 0.1); color: var(--accent-green); border: 1px solid var(--accent-green); padding: 15px 20px; border-radius: 8px; font-weight: bold; }
+    .messagelist li.warning { background-color: rgba(245, 128, 62, 0.1); color: #f5803e; border: 1px solid #f5803e; padding: 15px 20px; border-radius: 8px; font-weight: bold; }
+    
+    .paginator { background: var(--bg-main) !important; padding: 15px 20px; border-top: 1px solid var(--border-color) !important; color: var(--text-muted) !important; font-size: 13px; display: gap: 10px; align-items: center; }
+
+    /* ========================================================= */
+    /* 4. OTHER ACTION BUTTONS (Add/Save/Delete)                 */
+    /* ========================================================= */
+    #toolbar input[type="submit"], .actions button, .paginator input[type="submit"], .submit-row input[type="submit"], .submit-row input[type="button"], .button {
+        background: var(--accent-blue) !important; color: #ffffff !important; border: none; padding: 10px 24px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 4px 15px rgba(44, 123, 229, 0.3); transition: all 0.3s ease; display: inline-block; text-transform: capitalize; text-decoration: none !important;
+    }
+    #toolbar input[type="submit"]:hover, .actions button:hover, .paginator input[type="submit"]:hover, .submit-row input[type="submit"]:hover, .submit-row input[type="button"]:hover, .button:hover {
+        background: #1a68d1 !important; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(44, 123, 229, 0.5); text-decoration: none !important;
+    }
+
+    .object-tools { position: absolute; top: 100px; right: 30px; margin: 0; padding: 0; list-style: none; }
+    .object-tools a.addlink { background: var(--accent-green) !important; color: #ffffff !important; border: none; padding: 10px 24px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 210, 122, 0.3); transition: all 0.3s ease; display: inline-block; text-decoration: none !important; }
+    .object-tools a.addlink:hover { background: #00b368 !important; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 210, 122, 0.5); text-decoration: none !important; }
+
+    .submit-row { background: var(--bg-card) !important; border: 1px solid var(--border-color) !important; border-radius: 12px; padding: 20px; margin-top: 20px; display: flex; gap: 15px; align-items: center; }
+    
+    .submit-row a.deletelink { color: #e63757 !important; border: 1px solid rgba(230, 55, 87, 0.5) !important; background: rgba(230, 55, 87, 0.05) !important; padding: 10px 24px; border-radius: 10px; font-weight: 800; transition: all 0.3s ease; display: inline-block; text-decoration: none !important; }
+    .submit-row a.deletelink:hover { background: #e63757 !important; color: #fff !important; box-shadow: 0 4px 15px rgba(230, 55, 87, 0.3); transform: translateY(-2px); text-decoration: none !important; }
+</style>
+{% endblock %}
+
+{% block header %}
+<header class="dark-topbar" id="topbar">
+    <div class="topbar-left">
+        <div class="sidebar-toggle-btn" id="sidebar-toggle" title="Toggle Sidebar">
+            <i class="fa-solid fa-arrow-left" id="toggle-icon"></i>
+        </div>
+        <form action="{% url 'admin_global_search' %}" method="GET" class="search-bar">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" name="q" placeholder="Search data..." required>
+        </form>
+    </div>
+    <div class="topbar-icons">
+        <i class="fa-solid fa-moon" id="theme-toggle" title="Toggle Light/Dark Mode"></i>
+        <a href="{% url 'chat_admin' %}" class="bell-wrapper text-gray-400 hover:text-white transition" style="text-decoration: none !important;">
+            <i class="fa-solid fa-bell cursor-pointer" title="View Messages"></i>
+            {% if unread_chat_count and unread_chat_count > 0 %}
+                <span class="notification-badge">{{ unread_chat_count }}</span>
+            {% endif %}
+        </a>
+        <div class="user-avatar">{{ user.username|make_list|first|upper|default:"A" }}</div>
+    </div>
+</header>
+{% endblock %}
+
+{% block nav-sidebar %}
+<aside class="dark-sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-plane-departure"></i> Yathra</div>
+    <div class="sidebar-welcome">Welcome, {{ user.username|default:"Admin" }}</div>
+    
+    <div class="sidebar-menu">
+        <span class="sidebar-label">Dashboard</span>
+        <a href="/admin/" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+        
+        <span class="sidebar-label">App Data</span>
+        <a href="/admin/core/booking/" class="sidebar-link"><i class="fa-solid fa-suitcase-rolling"></i> Bookings</a>
+        <a href="/admin/core/destination/" class="sidebar-link"><i class="fa-solid fa-map-location-dot"></i> Destinations</a>
+        <a href="/admin/core/payment/" class="sidebar-link"><i class="fa-solid fa-file-invoice-dollar"></i> Payments</a>
+        <a href="/admin/core/review/" class="sidebar-link"><i class="fa-solid fa-star"></i> Reviews</a>
+        <a href="/admin/core/fakebank/" class="sidebar-link"><i class="fa-solid fa-wallet"></i> Wallets</a>
+        
+        <a href="/admin/core/contactinfo/" class="sidebar-link"><i class="fa-solid fa-address-card"></i> Contact Info</a>
+        
+        <span class="sidebar-label">Management</span>
+        <a href="/admin/auth/user/" class="sidebar-link"><i class="fa-solid fa-users"></i> Users</a>
+        <a href="/admin/core/userpreference/" class="sidebar-link"><i class="fa-solid fa-sliders"></i> AI Preferences</a>
+        <a href="{% url 'logout' %}" class="sidebar-link" style="margin-top: 20px; color: #e63757;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+    </div>
+</aside>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Theme Toggle Logic
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const body = document.body;
+        const htmlElement = document.documentElement; 
+
+        if (localStorage.getItem('yathra_admin_theme') === 'light') {
+            body.classList.add('light-mode');
+            htmlElement.setAttribute('data-theme', 'light');
+            themeToggleBtn.classList.replace('fa-moon', 'fa-sun'); 
+        } else {
+            htmlElement.setAttribute('data-theme', 'dark');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            if (body.classList.contains('light-mode')) {
+                themeToggleBtn.classList.replace('fa-moon', 'fa-sun');
+                htmlElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('yathra_admin_theme', 'light'); 
+            } else {
+                themeToggleBtn.classList.replace('fa-sun', 'fa-moon');
+                htmlElement.setAttribute('data-theme', 'dark'); 
+                localStorage.setItem('yathra_admin_theme', 'dark'); 
+            }
+        });
+
+        // Sidebar logic
+        const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+        const toggleIcon = document.getElementById('toggle-icon');
+        const sidebar = document.getElementById('sidebar');
+        const topbar = document.getElementById('topbar');
+        const content = document.getElementById('content');
+
+        if (localStorage.getItem('yathra_sidebar_state') === 'collapsed') {
+            sidebar.classList.add('collapsed');
+            topbar.classList.add('expanded');
+            if(content) content.classList.add('expanded');
+            toggleIcon.classList.replace('fa-arrow-left', 'fa-arrow-right');
+        }
+
+        sidebarToggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            topbar.classList.toggle('expanded');
+            if(content) content.classList.toggle('expanded');
+            if (sidebar.classList.contains('collapsed')) {
+                toggleIcon.classList.replace('fa-arrow-left', 'fa-arrow-right');
+                localStorage.setItem('yathra_sidebar_state', 'collapsed');
+            } else {
+                toggleIcon.classList.replace('fa-arrow-right', 'fa-arrow-left');
+                localStorage.setItem('yathra_sidebar_state', 'expanded');
+            }
+        });
+
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            if (currentPath.includes(link.getAttribute('href'))) {
+                link.classList.add('active');
+            }
+        });
+
+        // =========================================================
+        // 🔥 SMART BOOKING STATUS LOCK & OPTION REMOVAL 🔥
+        // =========================================================
+        const tableSelects = document.querySelectorAll('#changelist tbody select');
+        
+        tableSelects.forEach(select => {
+            const currentText = select.options[select.selectedIndex].text.toLowerCase();
+            
+            // 1. If it is already Confirmed or Cancelled, LOCK IT.
+            if (currentText.includes('confirmed') || currentText.includes('cancelled')) {
+                
+                select.style.pointerEvents = 'none'; // Disables clicking
+                select.style.opacity = '1';          // Keeps text solid
+                select.style.backgroundColor = 'transparent'; 
+                select.style.border = 'none';        
+                select.style.appearance = 'none';    // 🔥 Removes the Dropdown Arrow!
+                select.style.fontWeight = '800';     
+                select.style.padding = '0';          
+                
+                if (currentText.includes('cancelled')) {
+                    select.style.color = '#e63757'; // Red
+                } else {
+                    select.style.color = '#00d27a'; // Green
+                }
+            } 
+            // 2. If it is NOT cancelled, remove the "Cancelled" option from the list!
+            else {
+                Array.from(select.options).forEach(option => {
+                    if (option.text.toLowerCase().includes('cancelled')) {
+                        option.remove(); // 🔥 Deletes the option so Admin can't click it!
+                    }
+                });
+            }
+        });
+
+        // Fake Bank Logic
+        const adminCardInput = document.getElementById('id_card_number');
+        const adminExpiryInput = document.getElementById('id_expiry_date');
+        const adminCvvInput = document.getElementById('id_cvv');
+        const adminUpiInput = document.getElementById('id_upi_id');
+        const bankForm = document.getElementById('fakebank_form');
+
+        if (adminCardInput) {
+            adminCardInput.addEventListener('input', function(e) { let value = e.target.value.replace(/\D/g, ''); value = value.replace(/(.{4})/g, '$1 ').trim(); e.target.value = value; });
+            adminCardInput.setAttribute('maxlength', '19'); adminCardInput.setAttribute('placeholder', 'XXXX XXXX XXXX XXXX');
+            if (adminExpiryInput) { adminExpiryInput.addEventListener('input', function(e) { let value = e.target.value.replace(/\D/g, ''); if (value.length > 2) { value = value.substring(0, 2) + '/' + value.substring(2, 4); } e.target.value = value; }); adminExpiryInput.setAttribute('maxlength', '5'); adminExpiryInput.setAttribute('placeholder', 'MM/YY'); }
+            if (adminCvvInput) { adminCvvInput.addEventListener('input', function(e) { e.target.value = e.target.value.replace(/\D/g, ''); }); adminCvvInput.setAttribute('maxlength', '3'); adminCvvInput.setAttribute('placeholder', '123'); }
+            
+            if (bankForm) {
+                bankForm.addEventListener('submit', function(e) {
+                    let isValid = true; let errorMsg = "";
+                    if (adminCardInput.value) { let val = adminCardInput.value.replace(/\s/g, ''); if (val.length < 13 || val.length > 19) { isValid = false; errorMsg += "• Card number must be 16 digits.\n"; } else { let nCheck = 0, bEven = false; for (let n = val.length - 1; n >= 0; n--) { let cDigit = val.charAt(n), nDigit = parseInt(cDigit, 10); if (bEven && (nDigit *= 2) > 9) nDigit -= 9; nCheck += nDigit; bEven = !bEven; } if ((nCheck % 10) !== 0) { isValid = false; errorMsg += "• Card number is mathematically invalid (Fails Luhn Check).\n"; } } }
+                    if (adminExpiryInput && adminExpiryInput.value) { const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/; if (!expiryRegex.test(adminExpiryInput.value.trim())) { isValid = false; errorMsg += "• Invalid Expiry Date. Month must be between 01 and 12 (e.g., 12/30).\n"; } }
+                    if (adminUpiInput && adminUpiInput.value) { const upiRegex = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/; if (!upiRegex.test(adminUpiInput.value.trim())) { isValid = false; errorMsg += "• Invalid UPI ID format. Must be like user@bank.\n"; } }
+                    if (!isValid) { e.preventDefault(); alert("CANNOT SAVE FAKE BANK:\n\n" + errorMsg); } else { if (adminCardInput.value) { adminCardInput.value = adminCardInput.value.replace(/\s/g, ''); } }
+                });
+            }
+        }
+    });
+</script>
+{% endblock %}

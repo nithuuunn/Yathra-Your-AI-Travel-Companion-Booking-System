@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yathra | Your AI Travel Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #EEF2FF;
+        }
+        
+        .brand-icon {
+            background-color: #2563EB;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin: 0 auto 1rem auto;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #E5E7EB;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            background-color: #F9FAFB;
+        }
+
+        /* Animations */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(107, 33, 168, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(107, 33, 168, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(107, 33, 168, 0); }
+        }
+        .bot-pulse { animation: pulse-ring 2s infinite; }
+
+        @keyframes slideUpFade {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-chat-open { animation: slideUpFade 0.3s ease-out forwards; }
+
+        .bot-bubble { background-color: #f3f4f6; color: #1f2937; border-radius: 1rem 1rem 1rem 0; border: 1px solid #e5e7eb;}
+        .user-bubble { background-color: #2563eb; color: white; border-radius: 1rem 1rem 0 1rem; border: 1px solid #1d4ed8; }
+
+        /* Notification Dot Animation */
+        .nav-red-dot {
+            position: absolute;
+            top: -4px;
+            right: -10px;
+            width: 10px;
+            height: 10px;
+            background-color: #ef4444; 
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #ffffff;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+
+    {% if request.path == '/login/' or request.path == '/signup/' or request.path == '/forgot-password/' or request.path == '/verify-security/' or request.path == '/reset-password/' %}
+        <div class="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-plane"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">Yathra</h1>
+                <p class="mt-2 text-gray-500">Your AI-powered travel companion</p>
+            </div>
+            <div class="bg-white py-8 px-6 shadow-xl rounded-2xl w-full max-w-md">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="mb-4 p-3 rounded bg-blue-50 text-blue-700 text-sm border border-blue-100">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    {% else %}
+        <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 flex items-center text-blue-600">
+                            <i class="fa-solid fa-plane text-2xl mr-2"></i>
+                            <span class="font-bold text-xl tracking-tight text-gray-900">Yathra</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        {% if user.is_authenticated %}
+                            <div class="text-sm text-gray-500 mr-2">
+                                Hello, <span class="font-semibold text-gray-800">{{ user.username }}</span>
+                            </div>
+                            <a href="{% url 'logout' %}" class="text-gray-500 hover:text-red-600 transition">
+                                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
+            
+            {% if messages %}
+                <div class="mb-6 space-y-3">
+                    {% for message in messages %}
+                        <div class="p-4 rounded-xl text-sm font-bold {% if message.tags == 'error' %}bg-red-50 text-red-600 border border-red-200{% else %}bg-green-50 text-green-600 border border-green-200{% endif %} shadow-sm animate-chat-open flex items-center justify-between">
+                            <div class="flex items-center">
+                                <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %} mr-2 text-lg"></i>
+                                {{ message }}
+                            </div>
+                            <button onclick="this.parentElement.style.display='none'" class="text-gray-400 hover:text-gray-700 transition">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content_dashboard %}{% endblock %}
+        </div>
+
+        {% if user.is_authenticated %}
+            <div class="fixed bottom-8 right-8 z-[100] flex flex-col items-center space-y-4">
+                
+                <a href="{% url 'chat_admin' %}" class="relative w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-700 transition hover:scale-110 z-10" title="Chat with Admin">
+                    <i class="fa-solid fa-user-tie text-xl"></i>
+                    
+                    {% if has_unread_admin_msg %}
+                    <span class="absolute top-0 right-0 flex h-3.5 w-3.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500 border-2 border-white"></span>
+                    </span>
+                    {% endif %}
+                </a>
+
+                <button type="button" id="toggle-ai-bot" class="w-14 h-14 bg-purple-600 rounded-full flex items-center justify-center text-white shadow-xl hover:bg-purple-700 transition hover:scale-110 z-10 bot-pulse">
+                    <i class="fa-solid fa-robot text-2xl"></i>
+                </button>
+            </div>
+
+            <div id="ai-bot-window" class="fixed bottom-12 right-28 w-[380px] h-[550px] bg-white rounded-2xl shadow-[0_15px_60px_-10px_rgba(0,0,0,0.2)] border border-gray-100 flex-col hidden z-[110] font-sans overflow-hidden">
+                <div class="p-4 bg-purple-600 text-white flex items-center justify-between shadow-md">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                            <i class="fa-solid fa-plane-slant text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-lg tracking-tight leading-tight">Yathra AI Support</h3>
+                        </div>
+                    </div>
+                    <button type="button" id="close-ai-bot" class="text-white/80 hover:text-white transition p-2">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <div id="ai-messages-container" class="flex-1 p-6 space-y-5 overflow-y-auto bg-gray-50/50">
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 mr-3 mt-1 flex-shrink-0">
+                            <i class="fa-solid fa-robot text-sm"></i>
+                        </div>
+                        <div class="bot-bubble p-4 text-sm max-w-[80%] shadow-sm">
+                            Hi {{ user.username }}! 👋 Need help with bookings or budget planning?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 border-t border-gray-100 bg-white">
+                    <form id="ai-chat-form" class="flex items-center space-x-3">
+                        <input type="text" id="ai-chat-input" placeholder="Type a message..." required class="flex-1 bg-gray-100 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none">
+                        <button type="submit" class="w-11 h-11 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition flex items-center justify-center">
+                            <i class="fa-solid fa-paper-plane text-lg"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const toggleBtn = document.getElementById('toggle-ai-bot');
+                    const closeBtn = document.getElementById('close-ai-bot');
+                    const windowDiv = document.getElementById('ai-bot-window');
+                    
+                    toggleBtn.addEventListener('click', () => {
+                        windowDiv.classList.toggle('hidden');
+                        windowDiv.classList.toggle('flex');
+                        if (!windowDiv.classList.contains('hidden')) windowDiv.classList.add('animate-chat-open');
+                    });
+
+                    closeBtn.addEventListener('click', () => {
+                        windowDiv.classList.add('hidden');
+                        windowDiv.classList.remove('flex');
+                    });
+
+                    // Form Submission logic
+                    const chatForm = document.getElementById('ai-chat-form');
+                    chatForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const input = document.getElementById('ai-chat-input');
+                        const msg = input.value.trim();
+                        if (!msg) return;
+                        
+                        // Append User Message
+                        const container = document.getElementById('ai-messages-container');
+                        container.insertAdjacentHTML('beforeend', `<div class="flex justify-end"><div class="user-bubble p-4 text-sm max-w-[80%] shadow-sm">${msg}</div></div>`);
+                        input.value = '';
+                        container.scrollTop = container.scrollHeight;
+
+                        // Call AJAX
+                        try {
+                            const response = await fetch("{% url 'chatbot_ajax' %}", {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                                body: JSON.stringify({ message: msg })
+                            });
+                            const data = await response.json();
+                            container.insertAdjacentHTML('beforeend', `<div class="flex items-start"><div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 mr-3 mt-1 flex-shrink-0"><i class="fa-solid fa-robot text-sm"></i></div><div class="bot-bubble p-4 text-sm max-w-[80%] shadow-sm">${data.bot_reply}</div></div>`);
+                            container.scrollTop = container.scrollHeight;
+                        } catch (e) { console.error(e); }
+                    });
+                });
+            </script>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

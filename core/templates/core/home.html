@@ -1,0 +1,119 @@
+{% extends 'core/base.html' %}
+
+{% block content_dashboard %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Yathra</h1>
+        <p class="text-gray-500">Welcome, {{ user.username }}</p>
+    </div>
+    <a href="{% url 'logout' %}" class="text-gray-500 hover:text-red-600 transition">
+        <i class="fa-solid fa-right-from-bracket mr-2"></i>Sign Out
+    </a>
+</div>
+
+<div class="flex space-x-4 mb-8 border-b border-gray-200 pb-1 overflow-x-auto">
+    <a href="{% url 'home' %}" class="px-6 py-2 bg-blue-600 text-white rounded-md font-medium shadow-sm text-center whitespace-nowrap">
+        Recommendations
+    </a>
+    <a href="{% url 'preferences' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        Preferences
+    </a>
+    <a href="{% url 'my_bookings' %}" class="relative px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        My Bookings
+        {% if show_booking_dot %}
+            <span class="nav-red-dot"></span>
+        {% endif %}
+    </a>
+    <a href="{% url 'my_wallet' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        <i class="fa-solid fa-wallet mr-2"></i> My Wallets
+    </a>
+    <a href="{% url 'about' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        <i class="fa-solid fa-circle-info mr-2"></i> About Project
+    </a>
+    <a href="{% url 'contact' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        <i class="fa-solid fa-headset mr-2"></i> Contact Us
+    </a>
+</div>
+
+<h2 class="text-xl font-bold text-gray-900 mb-6">Recommended For You</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-12">
+    
+    {% for dest in destinations %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition duration-300 flex flex-col">
+        
+        <div class="relative h-48 w-full block">
+            {% if dest.image %}
+                <img src="{{ dest.image.url }}" alt="{{ dest.name }}" class="w-full h-full object-cover">
+            {% else %}
+                <div class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400">
+                    <i class="fa-solid fa-image text-4xl"></i>
+                </div>
+            {% endif %}
+
+            <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                {{ dest.category }}
+            </span>
+
+            <span class="absolute top-3 right-3 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                Match: {{ dest.match_score }}%
+            </span>
+        </div>
+
+        <div class="p-5 flex-grow">
+            <h3 class="text-lg font-bold text-gray-900 mb-1">{{ dest.name }}</h3>
+            
+            <a href="{% url 'destination_reviews' dest.id %}" class="inline-flex items-center space-x-1 mb-2 hover:bg-gray-50 p-1 -ml-1 rounded-lg transition cursor-pointer">
+                <i class="fa-solid fa-star text-yellow-400 text-sm"></i>
+                <span class="text-sm font-bold text-gray-800">{{ dest.avg_rating }}</span>
+                <span class="text-xs text-gray-500 ml-1 hover:text-blue-600 hover:underline">({{ dest.review_count }} reviews)</span>
+            </a>
+            
+            <p class="text-gray-500 text-sm mb-4 mt-1">
+                <i class="fa-solid fa-location-dot mr-1 text-gray-400"></i> {{ dest.location }}
+            </p>
+            
+            <div class="flex items-center space-x-4 text-xs text-gray-500 mb-4">
+                <div class="flex items-center">
+                    <i class="fa-regular fa-clock mr-1.5"></i> {{ dest.duration }}
+                </div>
+                <div class="flex items-center">
+                    <i class="fa-regular fa-calendar mr-1.5"></i> {{ dest.season }}
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <span class="text-xl font-bold text-gray-900">₹{{ dest.price }}</span>
+                <span class="text-gray-500 text-xs">/ per person</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-6">
+                {% for tag in dest.tags %}
+                <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-1 rounded-md border border-gray-200">
+                    {{ tag }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="p-5 pt-0 mt-auto">
+            {% if dest.is_available %}
+                <a href="{% url 'book_destination' dest.id %}" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition shadow-sm text-center block">
+                    Book Now
+                </a>
+            {% else %}
+                <button disabled class="w-full bg-gray-300 text-gray-500 font-extrabold py-2.5 rounded-lg cursor-not-allowed text-center block tracking-widest uppercase border border-gray-200">
+                    <i class="fa-solid fa-ban mr-1"></i> Sold Out
+                </button>
+            {% endif %}
+        </div>
+
+    </div>
+    {% empty %}
+        <div class="col-span-3 text-center py-12 text-gray-500">
+            <p>No destinations found. Add some in the Admin Panel!</p>
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,383 @@
+{% extends 'core/base.html' %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* Form Switching Animation */
+    @keyframes popIn {
+        0% { transform: scale(0.5); opacity: 0; }
+        50% { transform: scale(1.1); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    .input-error {
+        border-color: #ef4444 !important;
+        background-color: #fef2f2 !important;
+    }
+
+    /* CLEAN PREMIUM PROCESSING OVERLAY STYLES */
+    .premium-loader {
+        width: 80px;
+        height: 80px;
+        border: 4px solid #eff6ff;
+        border-top-color: #2563eb;
+        border-radius: 50%;
+        animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        position: relative;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .fade-text {
+        animation: fadeInOut 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes fadeInOut {
+        0% { opacity: 0.6; }
+        100% { opacity: 1; }
+    }
+    
+    .title-transition {
+        transition: color 0.3s ease;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+{% endblock %}
+
+{% block content_dashboard %}
+
+<div id="payment-overlay" class="fixed inset-0 z-[100] hidden bg-white/80 backdrop-blur-md flex-col items-center justify-center font-sans transition-opacity duration-500">
+    <div class="bg-white p-10 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-gray-100 flex flex-col items-center max-w-sm w-full text-center transform transition-all scale-100">
+        
+        <div class="relative flex items-center justify-center mb-6 h-[80px] w-[80px]">
+            <div id="loader-ring" class="absolute inset-0 flex items-center justify-center transition-opacity duration-300">
+                <div class="premium-loader"></div>
+                <i class="fa-solid fa-shield-halved absolute text-blue-600 text-2xl"></i>
+            </div>
+            <div id="success-icon" class="hidden absolute inset-0 flex items-center justify-center animate-pop">
+                <div class="w-full h-full bg-green-100 rounded-full flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-check text-4xl text-green-500 drop-shadow-sm"></i>
+                </div>
+            </div>
+        </div>
+
+        <h2 id="processing-title" class="text-xl font-extrabold text-gray-900 mb-2 tracking-tight title-transition">Processing Payment</h2>
+        <p id="processing-status" class="text-gray-500 text-sm font-medium fade-text">Authenticating details...</p>
+        
+        <div class="flex items-center space-x-3 mt-8 pt-6 border-t border-gray-100 w-full justify-center opacity-60">
+            <i class="fa-brands fa-stripe text-3xl text-gray-400"></i>
+            <span class="w-1 h-4 bg-gray-200 rounded"></span>
+            <span class="text-xs font-bold text-gray-400 tracking-widest uppercase flex items-center">
+                <i class="fa-solid fa-lock text-[10px] mr-1"></i> 256-bit SSL
+            </span>
+        </div>
+    </div>
+</div>
+
+
+<div class="max-w-5xl mx-auto py-10 relative z-10" id="main-content">
+    <a href="{% url 'my_bookings' %}" class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium mb-6 transition">
+        <i class="fa-solid fa-arrow-left mr-2"></i> Back to My Bookings
+    </a>
+
+    <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex overflow-hidden flex-col md:flex-row">
+        
+        <div class="w-full md:w-1/2 p-10 bg-gray-50/50 border-r border-gray-100 flex flex-col justify-center">
+            <h2 class="text-2xl font-bold text-gray-900 mb-8">Order Summary</h2>
+            
+            <div class="flex items-center mb-8 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                {% if booking.destination.image %}
+                    <img src="{{ booking.destination.image.url }}" alt="{{ booking.destination.name }}" class="w-20 h-20 rounded-xl object-cover mr-5 shadow-sm">
+                {% else %}
+                    <div class="w-20 h-20 bg-gray-200 rounded-xl flex items-center justify-center mr-5 text-gray-400 shadow-sm">
+                        <i class="fa-solid fa-image text-2xl"></i>
+                    </div>
+                {% endif %}
+                <div>
+                    <h3 class="font-bold text-lg text-gray-900 leading-tight">{{ booking.destination.name }}</h3>
+                    <p class="text-gray-500 text-sm mt-1"><i class="fa-regular fa-calendar mr-1"></i> {{ booking.booking_date }}</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <div class="flex justify-between text-gray-600">
+                    <span>Number of Travelers</span>
+                    <span class="font-semibold text-gray-900">{{ booking.number_of_people }}</span>
+                </div>
+                <div class="flex justify-between text-gray-600 pb-6 border-b border-gray-200">
+                    <span>Price per person</span>
+                    <span class="font-semibold text-gray-900">₹{{ booking.destination.price_per_person }}</span>
+                </div>
+                <div class="flex justify-between items-center pt-2">
+                    <span class="text-lg font-bold text-gray-900">Total Amount</span>
+                    <span class="text-2xl font-extrabold text-blue-600">₹{{ booking.total_cost }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full md:w-1/2 p-10 bg-white">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Payment Details</h2>
+            
+            <div class="flex space-x-2 mb-8 bg-gray-100/80 p-1.5 rounded-xl">
+                <button type="button" id="btn-card" class="flex-1 py-2.5 px-4 rounded-lg bg-white shadow-sm text-blue-600 text-sm font-bold transition-all duration-300 transform scale-[1.02]">
+                    <i class="fa-regular fa-credit-card mr-2"></i> Credit Card
+                </button>
+                <button type="button" id="btn-upi" class="flex-1 py-2.5 px-4 rounded-lg text-gray-500 text-sm font-medium transition-all duration-300 hover:text-gray-800">
+                    <i class="fa-brands fa-google-pay mr-1 text-lg align-middle"></i> UPI
+                </button>
+            </div>
+
+            <form method="POST" id="payment-form">
+                {% csrf_token %}
+                <input type="hidden" name="payment_method" id="payment_method_input" value="card">
+
+                {% if messages %}
+                    <div class="mb-6">
+                        {% for message in messages %}
+                            <div class="p-4 rounded-xl text-sm font-bold {% if message.tags == 'error' %}bg-red-50 text-red-600 border border-red-200{% else %}bg-green-50 text-green-600 border border-green-200{% endif %}">
+                                <i class="fa-solid fa-circle-exclamation mr-2"></i>{{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div id="form-card" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Name on Card</label>
+                        <input type="text" name="card_name" id="card-name" placeholder="{{ user.username }}" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-gray-50 focus:bg-white uppercase">
+                        <p id="error-card-name" class="text-red-500 text-xs mt-1 font-medium hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please enter the cardholder's name.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Card Number</label>
+                        <div class="relative">
+                            <input type="text" name="card_number" id="card-number" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-gray-50 focus:bg-white tracking-widest font-mono text-sm">
+                            <i class="fa-brands fa-cc-visa absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-300 text-2xl"></i>
+                        </div>
+                        <p id="error-card-number" class="text-red-500 text-xs mt-1 font-medium hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i>Fake or invalid card number.</p>
+                    </div>
+                    <div class="flex space-x-4">
+                        <div class="w-1/2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Expiry</label>
+                            <input type="text" name="card_expiry" id="card-expiry" placeholder="MM/YY" maxlength="5" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-gray-50 focus:bg-white text-center">
+                            <p id="error-card-expiry" class="text-red-500 text-xs mt-1 font-medium hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i>Card is expired or invalid date.</p>
+                        </div>
+                        <div class="w-1/2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">CVV</label>
+                            <input type="password" name="card_cvv" id="card-cvv" placeholder="•••" maxlength="3" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-[#eef2ff] text-center tracking-widest font-bold">
+                            <p id="error-card-cvv" class="text-red-500 text-xs mt-1 font-medium hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i>Invalid CVV.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="form-upi" class="hidden space-y-6">
+                    <div class="text-center p-6 bg-blue-50 border border-blue-100 rounded-2xl">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm text-blue-600 text-2xl">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-900 mb-1">Pay via UPI</h4>
+                        <p class="text-xs text-gray-500">Enter your VPA to receive a payment request.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">UPI ID / VPA</label>
+                        <div class="relative">
+                            <input type="text" name="upi_id" id="upi-id" placeholder="username@bank" class="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-gray-50 focus:bg-white font-medium">
+                            <i class="fa-solid fa-at absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <p id="error-upi-id" class="text-red-500 text-xs mt-1 font-medium hidden"><i class="fa-solid fa-circle-exclamation mr-1"></i>Fake or invalid UPI ID format.</p>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-blue-600 text-white font-bold text-lg rounded-xl py-4 mt-8 hover:bg-blue-700 transition shadow-[0_4px_14px_0_rgb(37,99,235,0.39)] transform hover:-translate-y-0.5 flex items-center justify-center">
+                    <i class="fa-solid fa-lock mr-2"></i> Pay ₹{{ booking.total_cost }}
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const btnCard = document.getElementById('btn-card');
+        const btnUpi = document.getElementById('btn-upi');
+        const formCard = document.getElementById('form-card');
+        const formUpi = document.getElementById('form-upi');
+        const paymentForm = document.getElementById('payment-form');
+        
+        let activeMethod = 'card'; 
+
+        btnCard.addEventListener('click', () => {
+            activeMethod = 'card';
+            document.getElementById('payment_method_input').value = 'card';
+            btnCard.className = "flex-1 py-2.5 px-4 rounded-lg bg-white shadow-sm text-blue-600 text-sm font-bold transition-all duration-300 transform scale-[1.02]";
+            btnUpi.className = "flex-1 py-2.5 px-4 rounded-lg text-gray-500 text-sm font-medium transition-all duration-300 hover:text-gray-800";
+            formUpi.classList.add('hidden');
+            formCard.classList.remove('hidden');
+            clearErrors();
+        });
+
+        btnUpi.addEventListener('click', () => {
+            activeMethod = 'upi';
+            document.getElementById('payment_method_input').value = 'upi';
+            btnUpi.className = "flex-1 py-2.5 px-4 rounded-lg bg-white shadow-sm text-blue-600 text-sm font-bold transition-all duration-300 transform scale-[1.02]";
+            btnCard.className = "flex-1 py-2.5 px-4 rounded-lg text-gray-500 text-sm font-medium transition-all duration-300 hover:text-gray-800";
+            formCard.classList.add('hidden');
+            formUpi.classList.remove('hidden');
+            clearErrors();
+        });
+
+        function isRealCardNumber(value) {
+            value = value.replace(/\s/g, '');
+            if (/[^0-9-\s]+/.test(value)) return false; 
+            if (value.length < 13 || value.length > 19) return false;
+
+            let nCheck = 0, bEven = false;
+            for (let n = value.length - 1; n >= 0; n--) {
+                let cDigit = value.charAt(n), nDigit = parseInt(cDigit, 10);
+                if (bEven && (nDigit *= 2) > 9) nDigit -= 9;
+                nCheck += nDigit;
+                bEven = !bEven;
+            }
+            return (nCheck % 10) === 0;
+        }
+
+        function isRealExpiry(value) {
+            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(value)) return false; 
+            const parts = value.split('/');
+            const inputMonth = parseInt(parts[0], 10);
+            const inputYear = parseInt("20" + parts[1], 10); 
+            const today = new Date();
+            if (inputYear < today.getFullYear() || (inputYear === today.getFullYear() && inputMonth < today.getMonth() + 1)) return false;
+            return true;
+        }
+
+        document.getElementById('card-number').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, ''); 
+            value = value.replace(/(.{4})/g, '$1 ').trim(); 
+            e.target.value = value;
+            hideError('card-number', 'error-card-number'); 
+        });
+
+        document.getElementById('card-expiry').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 2) value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            e.target.value = value;
+            hideError('card-expiry', 'error-card-expiry');
+        });
+
+        document.getElementById('card-cvv').addEventListener('input', function (e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+            hideError('card-cvv', 'error-card-cvv');
+        });
+        
+        document.getElementById('upi-id').addEventListener('input', () => hideError('upi-id', 'error-upi-id'));
+
+        function showError(inputId, errorId) { document.getElementById(inputId).classList.add('input-error'); document.getElementById(errorId).classList.remove('hidden'); }
+        function hideError(inputId, errorId) { document.getElementById(inputId).classList.remove('input-error'); document.getElementById(errorId).classList.add('hidden'); }
+        function clearErrors() {
+            document.querySelectorAll('input').forEach(input => input.classList.remove('input-error'));
+            document.querySelectorAll('p[id^="error-"]').forEach(error => error.classList.add('hidden'));
+        }
+
+        // ==========================================
+        // 🔥 THE BULLETPROOF AJAX FIX 🔥
+        // ==========================================
+        paymentForm.addEventListener('submit', async function(e) {
+            e.preventDefault(); 
+            const btn = document.getElementById('submit-btn');
+            
+            if (btn.disabled) return; 
+
+            let isValid = true;
+            if (activeMethod === 'card') {
+                if (document.getElementById('card-name').value.trim() === '') { showError('card-name', 'error-card-name'); isValid = false; }
+                if (!isRealCardNumber(document.getElementById('card-number').value)) { showError('card-number', 'error-card-number'); isValid = false; }
+                if (!isRealExpiry(document.getElementById('card-expiry').value)) { showError('card-expiry', 'error-card-expiry'); isValid = false; }
+                if (document.getElementById('card-cvv').value.length < 3) { showError('card-cvv', 'error-card-cvv'); isValid = false; }
+            } else if (activeMethod === 'upi') {
+                if (!/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(document.getElementById('upi-id').value.trim())) { showError('upi-id', 'error-upi-id'); isValid = false; }
+            }
+
+            if (!isValid) {
+                btn.classList.add('animate-pulse');
+                setTimeout(() => btn.classList.remove('animate-pulse'), 500);
+                return; 
+            }
+
+            btn.disabled = true;
+
+            const overlay = document.getElementById('payment-overlay');
+            const statusTitle = document.getElementById('processing-title');
+            const statusText = document.getElementById('processing-status');
+            const loaderRing = document.getElementById('loader-ring');
+            const successIcon = document.getElementById('success-icon');
+            
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            statusText.innerText = "Authenticating securely...";
+
+            try {
+                const formData = new FormData(paymentForm);
+                
+                // Fetch using 'follow' to get the final HTML content
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData,
+                    redirect: 'follow' 
+                });
+
+                // Get the raw HTML text from Django's response
+                const htmlText = await response.text();
+
+                // 🔥 CRITICAL CHECK: Look at the HTML. If it says "Payment Details", we are still on the Payment page (FAILED!)
+                if (htmlText.includes('Payment Details') || htmlText.includes('Insufficient Balance') || htmlText.includes('Payment Failed')) {
+                    
+                    // ❌ FAILURE: Display the red error instantly and cancel animation
+                    document.open();
+                    document.write(htmlText);
+                    document.close();
+                    
+                } else {
+                    // ✅ SUCCESS: Django sent us to My Bookings! Play Confetti!
+                    statusText.innerText = "Payment Approved!";
+                    
+                    setTimeout(() => {
+                        loaderRing.classList.add('hidden');
+                        successIcon.classList.remove('hidden');
+
+                        statusTitle.innerText = "Payment Successful!";
+                        statusTitle.classList.replace('text-gray-900', 'text-green-600');
+                        statusText.innerText = "Redirecting to your bookings...";
+                        statusText.classList.remove('fade-text');
+
+                        try {
+                            confetti({
+                                particleCount: 150, spread: 80, origin: { y: 0.6 },
+                                colors: ['#2563eb', '#10b981', '#f59e0b', '#ef4444'],
+                                disableForReducedMotion: true
+                            });
+                        } catch(e) {}
+
+                        // Finally, actually redirect to the new page
+                        setTimeout(() => { 
+                            document.open();
+                            document.write(htmlText);
+                            document.close();
+                            // Update the URL bar to match
+                            window.history.pushState({}, "", "{% url 'my_bookings' %}");
+                        }, 2000);
+                        
+                    }, 800); 
+                }
+            } catch (error) {
+                console.error("AJAX Error:", error);
+                paymentForm.submit();
+            }
+        });
+    });
+</script>
+{% endblock %}

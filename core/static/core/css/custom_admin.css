@@ -1,0 +1,148 @@
+/* core/static/core/css/custom_admin.css */
+
+body.login {
+    background-color: #3f51b5; /* Royal blue background */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+#container {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+/* Style the central login card */
+.login-card {
+    background-color: white;
+    width: 900px;
+    height: 550px;
+    border-radius: 8px;
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* Left Section with the illustration */
+.left-section {
+    flex: 1;
+    background-color: #e3f2fd; /* Light blue */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+/* Right Section with the login form */
+.right-section {
+    flex: 1;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Heading and Header elements from image_8 */
+.login-card h2 {
+    color: #1a237e; /* Dark blue */
+    font-weight: bold;
+    font-size: 24px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+/* Style the default Django form inside our card */
+#login-form {
+    width: 100%;
+}
+
+.form-row {
+    margin-bottom: 20px;
+    border: none;
+}
+
+.form-row label {
+    display: block;
+    color: #555;
+    margin-bottom: 8px;
+    font-weight: normal;
+}
+
+/* Input fields matching the second image */
+.form-row input[type="text"],
+.form-row input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    box-sizing: border-box; /* Ensures padding doesn't affect width */
+}
+
+/* Submit button matching the design */
+.submit-row {
+    margin-top: 30px;
+    padding: 0;
+    text-align: left;
+    border: none;
+    background: none;
+}
+
+.submit-row input[type="submit"] {
+    width: 100%;
+    background-color: #1a237e; /* Dark blue button */
+    color: white;
+    padding: 15px;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.2s;
+}
+
+.submit-row input[type="submit"]:hover {
+    background-color: #0d1a44;
+}
+
+/* Forgot password link */
+.password-reset-link {
+    text-align: left;
+    margin-top: 10px;
+}
+
+.password-reset-link a {
+    color: #1a237e;
+    text-decoration: underline;
+    font-size: 14px;
+}
+
+/* Footer text */
+.login-footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #1a237e;
+    font-size: 14px;
+}
+
+.login-footer a {
+    color: #1a237e;
+    text-decoration: underline;
+}
+
+/* Replicate the illustrative icon from image_8 using a simple representation */
+.illustration-placeholder {
+    width: 150px;
+    height: 150px;
+    background-color: #3f51b5; /* Royal blue */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 40px;
+}

@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="flex bg-gray-100 p-1 rounded-lg mb-6">
+    <button class="w-1/2 bg-blue-600 text-white py-2 rounded-md shadow-sm font-medium">Sign In</button>
+    <a href="{% url 'signup' %}" class="w-1/2 text-center py-2 text-gray-600 font-medium hover:text-gray-900">Sign Up</a>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <div>
+        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+        <input type="text" name="username" id="username" required class="form-input" placeholder="Enter your username">
+    </div>
+
+    <div>
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+        <input type="password" name="password" id="password" required class="form-input" placeholder="••••••••">
+    </div>
+
+    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 mt-4">
+        <i class="fa-solid fa-arrow-right-to-bracket mr-2"></i> Sign In
+    </button>
+</form>
+
+<div class="mt-4 text-center">
+    <a href="{% url 'forgot_password' %}" class="text-sm text-blue-600 hover:text-blue-500">Forgot your password?</a>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="flex bg-gray-100 p-1 rounded-lg mb-6">
+    <a href="{% url 'login' %}" class="w-1/2 text-center py-2 text-gray-600 font-medium hover:text-gray-900 transition">Sign In</a>
+    <button class="w-1/2 bg-blue-600 text-white py-2 rounded-md shadow-sm font-medium">Sign Up</button>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
+            <div class="relative">
+                <input 
+                    type="{{ field.field.widget.input_type }}" 
+                    name="{{ field.name }}" 
+                    id="{{ field.id_for_label }}"
+                    class="form-input bg-blue-50/50" 
+                    placeholder="{{ field.label }}"
+                    required
+                >
+            </div>
+            {% if field.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="bg-blue-50/50 border border-blue-100 p-4 rounded-xl mt-5 mb-4">
+        <h3 class="text-sm font-bold text-blue-800 mb-1 flex items-center">
+            <i class="fa-solid fa-shield-halved mr-2"></i> Account Recovery
+        </h3>
+        <p class="text-xs text-blue-600 mb-4">You will need this if you forget your password.</p>
+
+        <label class="block text-sm font-medium text-gray-700 mb-1">Security Question</label>
+        <select name="security_question" class="form-input bg-white cursor-pointer w-full mb-3 text-sm focus:ring-blue-500 focus:border-blue-500">
+            <option value="What is your favorite place?">What is your favorite place?</option>
+            <option value="What is your pet's name?">What is your pet's name?</option>
+            <option value="What city were you born in?">What city were you born in?</option>
+        </select>
+
+        <label class="block text-sm font-medium text-gray-700 mb-1">Secret Answer</label>
+        <input type="text" name="security_answer" placeholder="e.g. Goa" required class="form-input bg-white w-full text-sm mb-1 focus:ring-blue-500 focus:border-blue-500">
+    </div>
+
+    <button type="submit" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none transition transform hover:-translate-y-0.5 mt-2">
+        <i class="fa-solid fa-user-plus mr-2"></i> Create Account
+    </button>
+</form>
+{% endblock %}

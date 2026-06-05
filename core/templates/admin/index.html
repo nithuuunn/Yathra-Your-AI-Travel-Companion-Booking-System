@@ -1,0 +1,103 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block content %}
+<style>
+    /* Dashboard specific layout css */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; }
+    .stat-title { color: var(--text-muted); font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .stat-value { font-size: 28px; font-weight: 800; color: var(--text-main); margin-bottom: 5px; }
+    .stat-badge { font-size: 12px; padding: 3px 8px; border-radius: 10px; font-weight: 700; display: inline-block; width: max-content; }
+    
+    .badge-up { background: rgba(0, 210, 122, 0.1); color: var(--accent-green); }
+    .badge-blue { background: rgba(44, 123, 229, 0.1); color: var(--accent-blue); }
+    .badge-warn { background: rgba(245, 128, 62, 0.1); color: #f5803e; }
+
+    .mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 30px; margin-top: 15px; }
+    .bar { width: 8px; background: var(--accent-blue); border-radius: 2px; }
+
+    .tables-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    @media (max-width: 1200px) { .tables-grid { grid-template-columns: 1fr; } }
+    
+    .data-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .card-header h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .card-header a { color: var(--accent-blue); font-size: 13px; text-decoration: none; font-weight: 600;}
+    
+    .dash-table { width: 100%; border-collapse: collapse; }
+    .dash-table th { text-align: left; padding: 12px 10px; color: var(--text-muted); font-size: 12px; text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+    .dash-table td { padding: 15px 10px; color: var(--text-main); font-size: 14px; border-bottom: 1px solid var(--border-color); font-weight: 600; }
+    .dash-table tr:last-child td { border-bottom: none; }
+    
+    .status { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .st-pending { background: rgba(245, 128, 62, 0.1); color: #f5803e; }
+    .st-approved { background: rgba(0, 210, 122, 0.1); color: var(--accent-green); }
+    .st-confirmed { background: rgba(44, 123, 229, 0.1); color: var(--accent-blue); }
+    .st-rejected { background: rgba(230, 55, 87, 0.1); color: #e63757; }
+</style>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-title">Total Revenue <i class="fa-solid fa-circle-info"></i></div>
+        <div class="stat-value">₹{{ total_revenue|default:"0" }}</div>
+        <div class="stat-badge badge-up">+12.5%</div>
+        <div class="mini-chart">
+            <div class="bar" style="height: 40%"></div><div class="bar" style="height: 60%"></div><div class="bar" style="height: 30%"></div>
+            <div class="bar" style="height: 80%"></div><div class="bar" style="height: 50%"></div><div class="bar" style="height: 100%"></div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Total Bookings <i class="fa-solid fa-ellipsis"></i></div>
+        <div class="stat-value">{{ total_bookings }}</div>
+        <div class="stat-badge badge-blue">All Time</div>
+        <div class="mini-chart">
+            <div class="bar" style="height: 20%; background: var(--accent-green);"></div><div class="bar" style="height: 50%; background: var(--accent-green);"></div>
+            <div class="bar" style="height: 40%; background: var(--accent-green);"></div><div class="bar" style="height: 90%; background: var(--accent-green);"></div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Active Users <i class="fa-solid fa-users"></i></div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-badge badge-blue">Registered</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Pending Approvals <i class="fa-solid fa-clock"></i></div>
+        <div class="stat-value" style="color: #f5803e;">{{ pending_bookings }}</div>
+        <div class="stat-badge badge-warn">Requires Action</div>
+    </div>
+</div>
+
+<div class="tables-grid">
+    <div class="data-card">
+        <div class="card-header">
+            <h2>Recent Bookings</h2>
+            <a href="/admin/core/booking/">View All</a>
+        </div>
+        <table class="dash-table">
+            <thead><tr><th>ID</th><th>User</th><th>Destination</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for booking in recent_bookings %}
+                <tr>
+                    <td>#{{ booking.id }}</td>
+                    <td>{{ booking.user.username }}</td>
+                    <td>{{ booking.destination.name }}<br><span style="color:var(--text-muted); font-size:12px; font-weight:normal;">{{ booking.booking_date }}</span></td>
+                    <td>₹{{ booking.total_cost }}</td>
+                    <td>
+                        {% if booking.status == 'PENDING' %} <span class="status st-pending">Pending</span>
+                        {% elif booking.status == 'APPROVED' %} <span class="status st-approved">Approved</span>
+                        {% elif booking.status == 'CONFIRMED' %} <span class="status st-confirmed">Confirmed</span>
+                        {% else %} <span class="status st-rejected">{{ booking.status }}</span> {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align:center; padding: 30px; color: var(--text-muted);">No bookings found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

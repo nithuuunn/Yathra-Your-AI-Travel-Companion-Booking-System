@@ -1,0 +1,179 @@
+{% extends 'core/base.html' %}
+
+{% block content_dashboard %}
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Yathra</h1>
+        <p class="text-gray-500">{% if user.is_authenticated %}Welcome, {{ user.username }}{% else %}Your AI Travel Companion{% endif %}</p>
+    </div>
+    {% if user.is_authenticated %}
+    <a href="{% url 'logout' %}" class="text-gray-500 hover:text-red-600 transition">
+        <i class="fa-solid fa-right-from-bracket mr-2"></i>Sign Out
+    </a>
+    {% endif %}
+</div>
+
+<div class="flex space-x-4 mb-8 border-b border-gray-200 pb-1 overflow-x-auto">
+    <a href="{% url 'home' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        Recommendations
+    </a>
+    <a href="{% url 'preferences' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        Preferences
+    </a>
+    <a href="{% url 'my_bookings' %}" class="relative px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        My Bookings
+        {% if show_booking_dot %}<span class="nav-red-dot"></span>{% endif %}
+    </a>
+    <a href="{% url 'my_wallet' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        <i class="fa-solid fa-wallet mr-2"></i> My Wallets
+    </a>
+    <a href="{% url 'about' %}" class="px-6 py-2 bg-blue-600 text-white rounded-md font-medium shadow-sm text-center whitespace-nowrap">
+        <i class="fa-solid fa-circle-info mr-2"></i> About Project
+    </a>
+    <a href="{% url 'contact' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+        <i class="fa-solid fa-headset mr-2"></i> Contact Us
+    </a>
+</div>
+
+<div class="bg-gray-50 rounded-3xl p-8 md:p-16 mb-16 flex flex-col md:flex-row items-center gap-10 relative overflow-hidden border border-gray-100">
+    <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-50"></div>
+    
+    <div class="md:w-1/2 relative z-10">
+        <span class="bg-white px-4 py-2 rounded-full text-xs font-bold text-gray-600 shadow-sm border border-gray-100 uppercase tracking-widest">
+            Hello There! 👋
+        </span>
+        <h1 class="text-4xl md:text-5xl font-black text-gray-900 mt-6 mb-4 leading-tight">
+            I'm <span class="text-blue-600">Yathra</span>.<br>Your Smart AI Travel Companion.
+        </h1>
+        <p class="text-gray-500 mb-8 leading-relaxed text-lg">
+            An intelligent web application built with Django and Machine Learning to provide personalized tourist destination recommendations, seamless 1-click bookings, and a secure virtual wallet.
+        </p>
+        <div class="flex flex-wrap gap-4">
+            <a href="{% url 'home' %}" class="bg-gray-900 text-white font-bold px-8 py-3.5 rounded-full hover:bg-gray-800 shadow-lg transition">
+                Explore App <i class="fa-solid fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="md:w-1/2 relative z-10 flex justify-center">
+        <div class="relative">
+            <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800&auto=format&fit=crop" class="rounded-full w-[350px] h-[350px] object-cover border-8 border-white shadow-2xl">
+            
+            <div class="absolute top-10 -left-10 bg-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-gray-100">
+                <div class="bg-blue-100 text-blue-600 w-10 h-10 rounded-full flex items-center justify-center text-lg"><i class="fa-solid fa-robot"></i></div>
+                <div>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase">Powered By</p>
+                    <p class="text-sm font-black text-gray-800">Scikit-Learn</p>
+                </div>
+            </div>
+
+            <div class="absolute bottom-10 -right-5 bg-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-gray-100">
+                <div class="bg-green-100 text-green-600 w-10 h-10 rounded-full flex items-center justify-center text-lg"><i class="fa-solid fa-wallet"></i></div>
+                <div>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase">Integration</p>
+                    <p class="text-sm font-black text-gray-800">Smart Wallet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-20">
+    <div class="text-center mb-12">
+        <h3 class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">— Core Features —</h3>
+        <h2 class="text-3xl font-black text-gray-900">Services I Provide</h2>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl transition duration-300 group">
+            <div class="w-14 h-14 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white transition duration-300 rounded-2xl flex items-center justify-center mb-6 text-blue-600 text-2xl shadow-sm">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <h4 class="text-xl font-bold text-gray-900 mb-3">AI Recommendations</h4>
+            <p class="text-gray-500 text-sm leading-relaxed">Uses TF-IDF Vectorization and Cosine Similarity to analyze your interests, budget, and preferred seasons to instantly rank perfect destinations.</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl transition duration-300 group">
+            <div class="w-14 h-14 bg-green-50 group-hover:bg-green-500 group-hover:text-white transition duration-300 rounded-2xl flex items-center justify-center mb-6 text-green-500 text-2xl shadow-sm">
+                <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <h4 class="text-xl font-bold text-gray-900 mb-3">Virtual Wallet</h4>
+            <p class="text-gray-500 text-sm leading-relaxed">A custom-built Fake Bank API that allows users to securely link their UPI IDs or Credit Cards and manage independent balances seamlessly.</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl transition duration-300 group">
+            <div class="w-14 h-14 bg-purple-50 group-hover:bg-purple-600 group-hover:text-white transition duration-300 rounded-2xl flex items-center justify-center mb-6 text-purple-600 text-2xl shadow-sm">
+                <i class="fa-solid fa-comments"></i>
+            </div>
+            <h4 class="text-xl font-bold text-gray-900 mb-3">Admin Chatbot</h4>
+            <p class="text-gray-500 text-sm leading-relaxed">Features an asynchronous AJAX-powered chatbot for instant automated support and direct messaging with the system administrators.</p>
+        </div>
+    </div>
+</div>
+
+<div class="bg-[#0b1727] text-white rounded-[40px] p-10 md:p-16 mb-20 flex flex-col md:flex-row items-center gap-12 relative overflow-hidden shadow-2xl">
+    <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-blue-900/20 to-transparent z-0"></div>
+    
+    <div class="md:w-1/3 relative z-10 flex justify-center">
+        <img src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?q=80&w=600&auto=format&fit=crop" class="w-64 h-64 object-cover rounded-full border-[10px] border-[#12233a] shadow-2xl">
+    </div>
+    
+    <div class="md:w-2/3 relative z-10">
+        <h3 class="text-blue-400 text-xs font-bold uppercase tracking-widest mb-3">— About The System</h3>
+        <h2 class="text-3xl md:text-5xl font-black mb-6 text-white">How Yathra Works</h2>
+        <p class="text-gray-400 mb-10 leading-relaxed text-lg">
+            Yathra bridges the gap between exploration and execution. By utilizing strict data modeling, we allow users to set detailed preferences. Our backend algorithm mathematically scores every destination against your profile, delivering a sorted feed of matches. From there, the automated booking and digital wallet systems handle the rest.
+        </p>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 border-t border-gray-800 pt-8">
+            <div>
+                <h4 class="text-4xl font-black text-[#d1f542]">100%</h4>
+                <p class="text-gray-500 text-xs font-bold mt-2 uppercase tracking-wide">Dynamic UI</p>
+            </div>
+            <div>
+                <h4 class="text-4xl font-black text-white">AI</h4>
+                <p class="text-gray-500 text-xs font-bold mt-2 uppercase tracking-wide">Driven Engine</p>
+            </div>
+            <div>
+                <h4 class="text-4xl font-black text-white">DB</h4>
+                <p class="text-gray-500 text-xs font-bold mt-2 uppercase tracking-wide">Sqlite3 / MySQL</p>
+            </div>
+            <div>
+                <h4 class="text-4xl font-black text-white">24/7</h4>
+                <p class="text-gray-500 text-xs font-bold mt-2 uppercase tracking-wide">Automated Chat</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-20">
+    <div class="text-center mb-10">
+        <h3 class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-2">— My Favorite Tools —</h3>
+        <h2 class="text-3xl font-black text-gray-900">Behind My Architecture</h2>
+    </div>
+    
+    <div class="flex flex-wrap justify-center gap-6 md:gap-12">
+        <div class="text-center">
+            <div class="w-20 h-20 bg-white rounded-full shadow-md border border-gray-100 flex items-center justify-center text-4xl text-[#092e20] mx-auto mb-3"><i class="fa-brands fa-python"></i></div>
+            <p class="font-bold text-gray-800 text-sm">Django / Python</p>
+        </div>
+        <div class="text-center">
+            <div class="w-20 h-20 bg-white rounded-full shadow-md border border-gray-100 flex items-center justify-center text-4xl text-[#38bdf8] mx-auto mb-3"><i class="fa-brands fa-css3-alt"></i></div>
+            <p class="font-bold text-gray-800 text-sm">Tailwind CSS</p>
+        </div>
+        <div class="text-center">
+            <div class="w-20 h-20 bg-white rounded-full shadow-md border border-gray-100 flex items-center justify-center text-4xl text-[#f7df1e] mx-auto mb-3"><i class="fa-brands fa-js"></i></div>
+            <p class="font-bold text-gray-800 text-sm">JavaScript</p>
+        </div>
+        <div class="text-center">
+            <div class="w-20 h-20 bg-white rounded-full shadow-md border border-gray-100 flex items-center justify-center text-4xl text-[#ff6a00] mx-auto mb-3"><i class="fa-solid fa-database"></i></div>
+            <p class="font-bold text-gray-800 text-sm">SQL Database</p>
+        </div>
+        <div class="text-center">
+            <div class="w-20 h-20 bg-white rounded-full shadow-md border border-gray-100 flex items-center justify-center text-4xl text-blue-600 mx-auto mb-3"><i class="fa-solid fa-network-wired"></i></div>
+            <p class="font-bold text-gray-800 text-sm">Scikit-Learn</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

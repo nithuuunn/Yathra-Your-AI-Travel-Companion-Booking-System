@@ -1,0 +1,243 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block header %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block content_title %}{% endblock %} {% block extrastyle %}
+{{ block.super }}
+<style>
+    /* ========================================== */
+    /* 2. FORCE FULL SCREEN BLUE BACKGROUND       */
+    /* ========================================== */
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: #0b1727 !important; /* Deep blue background */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow: hidden;
+    }
+
+    /* Hide any leftover Django wrapper elements */
+    #nav-sidebar, .nav-sidebar, #header, #breadcrumbs, .content-title { 
+        display: none !important; 
+        width: 0 !important; 
+    }
+    
+    #container, #main, #content {
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    /* ========================================== */
+    /* 3. THE LOGIN CARD (Centered Perfectly)     */
+    /* ========================================== */
+    .login-card {
+        background-color: white;
+        width: 850px;
+        height: 500px;
+        display: flex;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        border-radius: 12px;
+        overflow: hidden;
+        
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1000;
+    }
+
+    /* Left Side (Light Blue Area for Image) */
+    .left-section {
+        flex: 1;
+        background-color: #e4eaf5; 
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+    }
+    
+    .left-section h3 {
+        color: #1c327a;
+        margin-top: 20px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    /* Right Side (Form Area) */
+    .right-section {
+        flex: 1;
+        padding: 50px 70px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: white;
+    }
+
+    .right-section h2 {
+        color: #1c327a;
+        font-weight: 800;
+        font-size: 24px;
+        margin-bottom: 35px;
+        margin-top: 0;
+    }
+
+    /* Form Inputs */
+    .form-row {
+        margin-bottom: 20px;
+        padding: 0;
+        border: none;
+    }
+
+    .form-row label {
+        display: block;
+        color: #8b95a5;
+        margin-bottom: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="password"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        box-sizing: border-box;
+        color: #333;
+        font-weight: bold;
+    }
+
+    .form-row input:focus {
+        border-color: #405db3;
+        outline: none;
+    }
+
+    /* Links & Buttons */
+    .password-reset-link {
+        margin-top: -5px;
+        margin-bottom: 25px;
+    }
+    
+    .password-reset-link a {
+        color: #405db3;
+        text-decoration: underline;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .submit-row {
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+    }
+
+    .submit-row input[type="submit"] {
+        width: 100%;
+        background-color: #1c327a; 
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 30px; 
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: 0.3s;
+    }
+
+    .submit-row input[type="submit"]:hover {
+        background-color: #111f4d;
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #1c327a;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .login-footer a {
+        text-decoration: underline;
+    }
+
+    /* Error Handling */
+    .errornote, .help {
+        color: #dc2626;
+        font-size: 12px;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+
+{% block content %}
+<div class="login-card">
+    
+    <div class="left-section">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#1c327a" width="140px" height="140px">
+            <path d="M12 1C8.686 1 6 3.686 6 7v4H5c-1.104 0-2 .896-2 2v8c0 1.104.896 2 2 2h14c1.104 0 2-.896 2-2v-8c0-1.104-.896-2-2-2h-1V7c0-3.314-2.686-6-6-6zm0 2c2.209 0 4 1.791 4 4v4H8V7c0-2.209 1.791-4 4-4zm0 10c1.104 0 2 .896 2 2 0 .738-.404 1.376-1 1.723V20h-2v-1.277c-.596-.347-1-.985-1-1.723 0-1.104.896-2 2-2z"/>
+        </svg>
+        <h3>SECURE ADMIN</h3>
+    </div>
+    
+    <div class="right-section">
+        <h2>Login to Dashboard</h2>
+        
+        <form action="{{ app_path }}" method="post" id="login-form">
+            {% csrf_token %}
+            
+            {% if form.errors and not form.non_field_errors %}
+            <p class="errornote">{% translate "Please correct the error below." %}</p>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                <p class="errornote">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <div class="form-row">
+                <label for="id_username">Username</label>
+                {{ form.username }}
+            </div>
+            
+            <div class="form-row">
+                <label for="id_password">Password</label>
+                {{ form.password }}
+                <input type="hidden" name="next" value="{{ next }}">
+            </div>
+
+            {% url 'admin_password_reset' as password_reset_url %}
+            {% if password_reset_url %}
+            <div class="password-reset-link">
+                <a href="{{ password_reset_url }}">{% translate 'Forgot password?' %}</a>
+            </div>
+            {% endif %}
+
+            <div class="submit-row">
+                <input type="submit" value="{% translate 'LOGIN' %}">
+            </div>
+        </form>
+        
+       
+    </div>
+</div>
+{% endblock %}

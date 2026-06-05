@@ -1,0 +1,106 @@
+{% extends 'core/base.html' %}
+{% block content_dashboard %}
+<div class="max-w-2xl mx-auto py-8">
+    
+    <div class="mb-6">
+        <a href="{% url 'my_wallet' %}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-lg shadow-sm text-gray-600 hover:text-blue-600 hover:bg-gray-50 transition font-medium">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Wallet
+        </a>
+    </div>
+
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">Create Your Wallet</h2>
+    <p class="text-gray-500 mb-6">Verify your banking details to activate your 1-click Yathra wallet.</p>
+
+    <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
+        <form method="POST" class="p-6">
+            {% csrf_token %}
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Select Linking Method</label>
+            <select name="payment_method" id="method-selector" class="w-full form-input mb-6" onchange="toggleForm()">
+                <option value="both">Both (UPI & Credit Card)</option>
+                <option value="card">Credit/Debit Card Only</option>
+                <option value="upi">UPI Address Only</option>
+            </select>
+
+            <div id="account-holder-group" class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Account holder:</label>
+                <input type="text" name="card_name" placeholder="John Doe" class="w-full form-input">
+            </div>
+
+            <div id="upi-group" class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Upi id:</label>
+                <input type="text" name="upi_id" placeholder="example@ybl" class="w-full form-input">
+            </div>
+
+            <div id="card-number-group" class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Card number:</label>
+                <input type="text" name="card_number" id="card_number_input" placeholder="XXXX XXXX XXXX XXXX" class="w-full form-input" maxlength="19">
+            </div>
+
+            <div id="card-extra-group" class="flex gap-4 mb-4">
+                <div class="w-1/2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Expiry date: MM/YY</label>
+                    <input type="text" name="card_expiry" id="card_expiry_input" placeholder="MM/YY" class="w-full form-input" maxlength="5">
+                </div>
+                <div class="w-1/2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Cvv:</label>
+                    <input type="password" name="card_cvv" id="card_cvv_input" placeholder="123" class="w-full form-input" maxlength="3">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-[#d1f542] text-gray-900 font-extrabold py-3.5 rounded-lg hover:bg-[#c1e33b] transition shadow-sm mt-4 text-lg">
+                <i class="fa-solid fa-link mr-2"></i> Verify & Link Wallet
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleForm() {
+        const method = document.getElementById('method-selector').value;
+        const accountHolder = document.getElementById('account-holder-group');
+        const upiGroup = document.getElementById('upi-group');
+        const cardNumber = document.getElementById('card-number-group');
+        const cardExtra = document.getElementById('card-extra-group');
+
+        if (method === 'both') {
+            accountHolder.style.display = 'block';
+            upiGroup.style.display = 'block';
+            cardNumber.style.display = 'block';
+            cardExtra.style.display = 'flex';
+        } else if (method === 'card') {
+            accountHolder.style.display = 'block';
+            upiGroup.style.display = 'none';
+            cardNumber.style.display = 'block';
+            cardExtra.style.display = 'flex';
+        } else if (method === 'upi') {
+            accountHolder.style.display = 'none';
+            upiGroup.style.display = 'block';
+            cardNumber.style.display = 'none';
+            cardExtra.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', toggleForm);
+
+    const cardNumberInput = document.getElementById('card_number_input');
+    cardNumberInput.addEventListener('input', function (e) {
+        let value = e.target.value.replace(/\D/g, '');
+        let formattedValue = value.match(/.{1,4}/g);
+        e.target.value = formattedValue ? formattedValue.join(' ') : '';
+    });
+
+    const cardExpiryInput = document.getElementById('card_expiry_input');
+    cardExpiryInput.addEventListener('input', function (e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 2) {
+            value = value.substring(0, 2) + '/' + value.substring(2, 4);
+        }
+        e.target.value = value;
+    });
+
+    const cardCvvInput = document.getElementById('card_cvv_input');
+    cardCvvInput.addEventListener('input', function (e) {
+        e.target.value = e.target.value.replace(/\D/g, '');
+    });
+</script>
+{% endblock %}

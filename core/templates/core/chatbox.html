@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+
+{% block content_dashboard %}
+<div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 flex flex-col h-[70vh]">
+    
+    <div class="bg-blue-600 p-5 text-white flex justify-between items-center rounded-t-2xl">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center font-bold text-lg">
+                {{ target_user.username|make_list|first|upper }}
+            </div>
+            <div>
+                <h2 class="font-bold text-lg leading-tight">{{ target_user.username }}</h2>
+                <span class="text-xs text-blue-100">{% if target_user.is_superuser %}Yathra Support{% else %}Traveler{% endif %}</span>
+            </div>
+        </div>
+        <a href="{% if user.is_superuser %}{% url 'chat_admin' %}{% else %}{% url 'home' %}{% endif %}" class="text-white hover:text-blue-200 transition">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </a>
+    </div>
+
+    <div class="flex-grow p-6 overflow-y-auto bg-gray-50 flex flex-col space-y-4" id="chat-window">
+        {% for msg in chat_messages %}
+            <div class="max-w-[75%] p-3 rounded-2xl text-sm shadow-sm 
+                {% if msg.sender == request.user %} 
+                    bg-blue-600 text-white self-end rounded-br-none 
+                {% else %} 
+                    bg-white text-gray-800 self-start border border-gray-200 rounded-bl-none 
+                {% endif %}">
+                {{ msg.message }}
+                <div class="text-[10px] mt-1 {% if msg.sender == request.user %} text-blue-200 text-right {% else %} text-gray-400 text-right {% endif %}">
+                    {{ msg.timestamp|time:"H:i" }}
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center text-gray-400 my-auto">
+                <i class="fa-regular fa-comments text-4xl mb-2"></i>
+                <p>Start the conversation with {{ target_user.username }}!</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <form method="POST" class="p-4 bg-white border-t border-gray-100 flex space-x-3 rounded-b-2xl">
+        {% csrf_token %}
+        <input type="text" name="message" placeholder="Type a message..." required class="flex-grow bg-gray-100 border-none rounded-full px-5 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+        <button type="submit" class="bg-blue-600 text-white px-5 py-3 rounded-full hover:bg-blue-700 transition shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+    // Automatically scroll to the newest message at the bottom
+    const chatWin = document.getElementById('chat-window');
+    chatWin.scrollTop = chatWin.scrollHeight;
+</script>
+{% endblock %}

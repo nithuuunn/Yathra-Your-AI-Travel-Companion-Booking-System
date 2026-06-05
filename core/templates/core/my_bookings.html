@@ -1,0 +1,122 @@
+{% extends 'core/base.html' %}
+
+{% block content_dashboard %}
+<div class="max-w-5xl mx-auto mb-12">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">My Bookings</h1>
+            <p class="text-gray-500">Track your travel requests and approvals.</p>
+        </div>
+        <a href="{% url 'home' %}" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-blue-100 transition shadow-sm">
+            Book Another Trip
+        </a>
+    </div>
+
+    <div class="flex space-x-4 mb-8 border-b border-gray-200 pb-1 overflow-x-auto">
+        <a href="{% url 'home' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+            Recommendations
+        </a>
+        <a href="{% url 'preferences' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+            Preferences
+        </a>
+        
+        <a href="{% url 'my_bookings' %}" class="relative px-6 py-2 bg-blue-600 text-white rounded-md font-medium shadow-sm text-center whitespace-nowrap">
+            My Bookings
+            {% if show_booking_dot %}
+                <span class="nav-red-dot"></span>
+            {% endif %}
+        </a>
+
+        <a href="{% url 'my_wallet' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+            <i class="fa-solid fa-wallet mr-2"></i> My Wallets
+        </a>
+
+        <a href="{% url 'about' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+            <i class="fa-solid fa-circle-info mr-2"></i> About 
+        </a>
+
+        <a href="{% url 'contact' %}" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-md font-medium transition text-center whitespace-nowrap">
+            <i class="fa-solid fa-headset mr-2"></i> Contact Us
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        {% if bookings %}
+            <ul class="divide-y divide-gray-100">
+                {% for booking in bookings %}
+                <li class="p-6 hover:bg-gray-50 transition duration-200">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">{{ booking.destination.name }}</h3>
+                            <div class="flex flex-wrap items-center text-sm text-gray-500 gap-4 mt-2">
+                                <span class="flex items-center"><i class="fa-regular fa-calendar mr-1.5 text-blue-500"></i> {{ booking.booking_date }}</span>
+                                <span class="flex items-center"><i class="fa-solid fa-users mr-1.5 text-blue-500"></i> {{ booking.number_of_people }} People</span>
+                                <span class="flex items-center"><i class="fa-solid fa-hashtag mr-1.5 text-blue-500"></i> ID: #{{ booking.id }}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-right flex flex-col items-end">
+                            <p class="text-xl font-bold text-gray-900 mb-2">₹{{ booking.total_cost }}</p>
+                            
+                            {% if booking.status == 'PENDING' %}
+                                <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1.5 rounded-full mb-2 border border-yellow-200 shadow-sm">
+                                    <i class="fa-regular fa-clock mr-1 animate-pulse"></i> Pending Approval
+                                </span>
+                                
+                                <form method="POST" action="{% url 'cancel_booking' booking.id %}" onsubmit="return confirm('Are you sure you want to cancel this booking request?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-xs text-red-500 hover:text-red-700 hover:underline font-semibold transition">
+                                        <i class="fa-solid fa-xmark mr-1"></i> Cancel Request
+                                    </button>
+                                </form>
+
+                            {% elif booking.status == 'APPROVED' %}
+                                <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1.5 rounded-full border border-green-200 shadow-sm mb-3">
+                                    <i class="fa-solid fa-check mr-1"></i> Approved
+                                </span>
+                                <a href="{% url 'payment' booking.id %}" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-5 py-2 rounded-lg transition shadow-md flex items-center">
+                                    <i class="fa-solid fa-credit-card mr-2"></i> Pay Now
+                                </a>
+
+                            {% elif booking.status == 'CONFIRMED' %}
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-4 py-2 rounded-full border border-blue-200 shadow-sm">
+                                    <i class="fa-solid fa-check-double mr-1"></i> Booking Confirmed!
+                                </span>
+
+                            {% elif booking.status == 'REJECTED' %}
+                                <span class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-full border border-red-200 shadow-sm">
+                                    <i class="fa-solid fa-ban mr-1"></i> Rejected
+                                </span>
+                            {% elif booking.status == 'CANCELLED' %}
+                                <span class="bg-gray-100 text-gray-500 text-xs font-bold px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
+                                    <i class="fa-solid fa-user-xmark mr-1"></i> Cancelled by You
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                    
+                    {% if booking.admin_remark %}
+                        <div class="mt-4 p-3 bg-blue-50 text-sm text-blue-800 border-l-4 border-blue-400 rounded-r-md">
+                            <strong><i class="fa-solid fa-comment-dots mr-1"></i> Message from Admin:</strong> {{ booking.admin_remark }}
+                        </div>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="text-center py-20">
+                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-suitcase-rolling text-4xl text-gray-400"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-700">No bookings yet!</h3>
+                <p class="text-gray-500 mt-2 mb-6">Find your perfect getaway and request a booking.</p>
+                <a href="{% url 'home' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition shadow-md">
+                    Explore Destinations
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

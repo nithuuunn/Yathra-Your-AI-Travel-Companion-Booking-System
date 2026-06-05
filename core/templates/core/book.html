@@ -1,0 +1,170 @@
+{% extends 'core/base.html' %}
+
+{% block content_dashboard %}
+<div class="max-w-2xl mx-auto mb-12 relative">
+    <a href="{% url 'home' %}" class="text-blue-600 hover:underline mb-6 inline-block font-medium">
+        <i class="fa-solid fa-arrow-left mr-2"></i>Back to Recommendations
+    </a>
+
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden relative">
+        <div class="h-56 w-full relative">
+            {% if destination.image %}
+                <img src="{{ destination.image.url }}" class="w-full h-full object-cover">
+            {% else %}
+                <div class="w-full h-full bg-gray-200 flex items-center justify-center">
+                    <i class="fa-solid fa-image text-4xl text-gray-400"></i>
+                </div>
+            {% endif %}
+            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-6 pt-12">
+                <h2 class="text-3xl font-bold text-white mb-1">{{ destination.name }}</h2>
+                <p class="text-gray-200"><i class="fa-solid fa-location-dot mr-1"></i> {{ destination.location }}</p>
+            </div>
+        </div>
+
+        <div class="p-8">
+            <div class="flex justify-between items-center mb-6 pb-6 border-b border-gray-100">
+                <div>
+                    <p class="text-gray-500 text-sm" id="price-label">Price for 1 person</p>
+                    <p class="text-3xl font-bold text-gray-900" id="total-price">₹{{ destination.price_per_person }}</p>
+                </div>
+                <div>
+                    <span class="bg-blue-100 text-blue-800 text-sm font-bold px-4 py-1.5 rounded-full uppercase tracking-wide">
+                        {{ destination.category }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="mb-8 bg-gray-50 p-6 rounded-xl border border-gray-100">
+                <h3 class="text-lg font-bold text-gray-900 mb-4">About this trip</h3>
+                <div class="flex flex-wrap gap-4 mb-4 text-sm font-medium text-gray-700">
+                    <div class="flex items-center bg-white px-3 py-1.5 rounded-md shadow-sm border border-gray-200">
+                        <i class="fa-regular fa-clock text-blue-600 mr-2"></i> Duration: {{ destination.duration }}
+                    </div>
+                    <div class="flex items-center bg-white px-3 py-1.5 rounded-md shadow-sm border border-gray-200">
+                        <i class="fa-solid fa-cloud-sun text-blue-600 mr-2"></i> Best Season: {{ destination.best_season }}
+                    </div>
+                </div>
+                <p class="text-gray-600 text-sm leading-relaxed">
+                    {{ destination.description }}
+                </p>
+            </div>
+
+            <form id="booking-form" method="POST">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Travel Date</label>
+                        <input type="date" id="travel-date" name="booking_date" required class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Number of People</label>
+                        <input type="number" id="people-input" name="people" min="1" max="20" value="1" required class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl transition shadow-lg text-lg flex justify-center items-center">
+                    Confirm Booking Request
+                </button>
+                <p class="text-center text-xs text-gray-400 mt-3">Payment is required only after Admin approval.</p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="animation-overlay" class="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div id="loading-state" class="flex flex-col items-center text-white transform transition-all duration-500 scale-100">
+        <i class="fa-solid fa-plane fa-spin text-5xl text-blue-500 mb-6" style="--fa-animation-duration: 2s;"></i>
+        <h3 class="text-2xl font-bold tracking-wide">Processing your request...</h3>
+        <p class="text-gray-400 mt-2">Securing your spot for {{ destination.name }}</p>
+    </div>
+    <div id="success-state" class="flex flex-col items-center text-white hidden">
+        <div id="success-icon" class="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mb-6 transform scale-0 transition-transform duration-500 ease-out shadow-[0_0_40px_rgba(34,197,94,0.5)]">
+            <i class="fa-solid fa-check text-5xl text-white"></i>
+        </div>
+        <h3 class="text-3xl font-bold tracking-wide">Booking Confirmed!</h3>
+        <p class="text-gray-300 mt-2">Redirecting to your dashboard...</p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- 1. DATE RESTRICTION LOGIC ---
+        const dateInput = document.getElementById('travel-date');
+        
+        // Get today's date and add 6 days to it
+        let minAllowedDate = new Date();
+        minAllowedDate.setDate(minAllowedDate.getDate() + 6);
+        
+        // Format it as YYYY-MM-DD for the HTML input
+        let yyyy = minAllowedDate.getFullYear();
+        let mm = String(minAllowedDate.getMonth() + 1).padStart(2, '0');
+        let dd = String(minAllowedDate.getDate()).padStart(2, '0');
+        let formattedMinDate = `${yyyy}-${mm}-${dd}`;
+        
+        // Apply it to the calendar
+        dateInput.setAttribute('min', formattedMinDate);
+
+        // --- 2. PRICE CALCULATION LOGIC ---
+        const peopleInput = document.getElementById('people-input');
+        const totalPriceDisplay = document.getElementById('total-price');
+        const priceLabel = document.getElementById('price-label');
+        const basePrice = parseFloat("{{ destination.price_per_person }}");
+
+        peopleInput.addEventListener('input', function() {
+            let peopleCount = parseInt(this.value);
+            if (isNaN(peopleCount) || peopleCount < 1) { peopleCount = 1; }
+            
+            const total = basePrice * peopleCount;
+            totalPriceDisplay.textContent = '₹' + total.toFixed(2);
+            
+            if (peopleCount === 1) {
+                priceLabel.textContent = "Price for 1 person";
+            } else {
+                priceLabel.textContent = "Total Price (" + peopleCount + " people)";
+            }
+        });
+
+        // --- 3. FORM SUBMISSION ANIMATION LOGIC ---
+        const form = document.getElementById('booking-form');
+        const overlay = document.getElementById('animation-overlay');
+        const loadingState = document.getElementById('loading-state');
+        const successState = document.getElementById('success-state');
+        const successIcon = document.getElementById('success-icon');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+
+            const formData = new FormData(form);
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+            })
+            .then(response => {
+                if (response.ok) {
+                    setTimeout(() => {
+                        loadingState.classList.add('hidden');
+                        successState.classList.remove('hidden');
+                        setTimeout(() => successIcon.classList.remove('scale-0'), 50);
+                        setTimeout(() => {
+                            window.location.href = "{% url 'my_bookings' %}";
+                        }, 2000);
+                    }, 1200);
+                } else {
+                    alert("Something went wrong. Please try again.");
+                    overlay.classList.add('opacity-0');
+                    setTimeout(() => overlay.classList.add('hidden'), 300);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Network error occurred.");
+            });
+        });
+
+    });
+</script>
+{% endblock %}
